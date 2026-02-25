@@ -1,0 +1,61 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+df = pd.read_csv(r"A:\data science\task2\train.csv")
+print(df.head())
+print(df.info())
+
+
+# Load dataset
+df = pd.read_csv(r"A:\data science\task2\train.csv")
+
+# Check columns
+print("Columns:", df.columns)
+
+# Fill missing values
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+df['Embarked'] = df['Embarked'].fillna(df['Embarked'].mode()[0])
+
+# Drop unnecessary columns
+df = df.drop(columns=['Cabin', 'Name', 'Ticket', 'PassengerId'])
+
+# Verify
+print(df.head())
+print(df.isnull().sum())
+
+df['Sex'] = df['Sex'].map({'male': 0, 'female': 1})
+df = pd.get_dummies(df, columns=['Embarked'], drop_first=True)
+
+print(df.head())
+
+#Select Features and Target
+X = df.drop('Survived', axis=1)
+y = df['Survived']
+
+#Split Data into Training and Testing Sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+#Train Logistic Regression Model
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+
+#Make Predictions
+y_pred = model.predict(X_test)
+
+#Evaluate the Model
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+#Visualize Survival Count
+df['Survived'].value_counts().plot(kind='bar')
+plt.title("Survival Count")
+plt.xlabel("Survived (0 = No, 1 = Yes)")
+plt.ylabel("Count")
+plt.show()
